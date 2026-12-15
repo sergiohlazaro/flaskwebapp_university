@@ -18,7 +18,7 @@
 - Mensajes de error exactos (en español):
   - BD no vacía: `La base de datos ya tiene usuarios. Usa --reset para borrarla y cargar los datos de prueba.`
   - Producción: `seed-demo no se puede usar en producción (APP_ENV=production).`
-- `--reset` pide confirmación con `click.confirm("Esto borrará TODOS los datos y ficheros subidos. ¿Continuar?", abort=True)` salvo `--yes`.
+- `--reset` pide confirmación con `click.confirm("Esto borrará TODOS los datos (N usuarios) de <uri> y los ficheros subidos. ¿Continuar?", abort=True)` salvo `--yes`.
 - Semilla aleatoria fija (`random.Random(42)`); fechas relativas a `utcnow()`.
 - Ficheros: texto UTF-8 válido, que pase `services/uploads.validate_upload` para su extensión (sin el código prohibido que esa función rechaza).
 - Comandos de verificación: `/home/user/venv-flask/bin/python -m pytest -q -W error::ResourceWarning` (base 523 passed) y `/home/user/venv-flask/bin/ruff check .`.

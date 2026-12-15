@@ -92,20 +92,94 @@ def test_second_run_refuses_without_changes(app):
     assert sorted(os.path.basename(p) for p in _upload_files(app)) == names
 
 
+def _plant_upload(app):
+    d = os.path.join(app.config["UPLOAD_ROOT"], "materials")
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, "real.txt")
+    with open(path, "w") as fh:
+        fh.write("datos reales")
+    return path
+
+
 def test_refuses_in_production(app, monkeypatch):
+    make_user("real@example.com")
+    planted = _plant_upload(app)
     monkeypatch.setenv("APP_ENV", "production")
     result = invoke(app, "--reset", "--yes")
     assert result.exit_code != 0
     assert PROD_MSG in result.output
-    assert User.query.count() == 0
+    assert User.query.filter_by(email="real@example.com").count() == 1
+    assert User.query.count() == 1
+    assert os.path.exists(planted)
 
 
 def test_reset_requires_confirmation(app):
     make_user("real@example.com")
+    planted = _plant_upload(app)
     result = invoke(app, "--reset", input="n\n")
     assert result.exit_code != 0
     assert User.query.filter_by(email="real@example.com").count() == 1
     assert User.query.count() == 1
+    assert os.path.exists(planted)
+
+
+def test_reset_prompt_shows_user_count_and_database(app):
+    make_user("real@example.com")
+    result = invoke(app, "--reset", input="n\n")
+    assert "TODOS los datos (1 usuarios) de sqlite" in result.output
+    assert "y los ficheros subidos. ¿Continuar?" in result.output
+
+
+def test_redact_uri_hides_password():
+    from website.commands import redact_uri
+    shown = redact_uri("postgresql://app:s3cret@db.example.com/prod")
+    assert "s3cret" not in shown
+    assert "db.example.com" in shown
+
+
+def test_yes_without_reset_prints_hint(app):
+    result = invoke(app, "--yes")
+    assert result.exit_code == 0, result.output
+    assert "--yes solo tiene efecto junto con --reset." in result.output
+    assert User.query.count() == 15
+
+
+def test_reset_reports_upload_deletion_failure(app, monkeypatch):
+    import shutil
+
+    from website.demo import seed as seed_module
+    make_user("real@example.com")
+    real_rmtree = shutil.rmtree
+
+    def failing(path, *args, **kwargs):
+        if path.endswith("materials"):
+            raise PermissionError("denegado")
+        return real_rmtree(path, *args, **kwargs)
+
+    _plant_upload(app)
+    monkeypatch.setattr(seed_module.shutil, "rmtree", failing)
+    result = invoke(app, "--reset", "--yes")
+    assert result.exit_code != 0
+    assert "no se pudieron borrar los ficheros subidos" in result.output
+    assert "materials" in result.output
+
+
+def test_failed_seed_leaves_no_orphan_files(app, monkeypatch):
+    from website.demo import seed as seed_module
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("fallo simulado")
+
+    monkeypatch.setattr(seed_module, "_seed_messages", boom)
+    try:
+        seed_demo()
+    except RuntimeError as exc:
+        assert "fallo simulado" in str(exc)
+    else:
+        raise AssertionError("seed_demo debía fallar")
+    assert _upload_files(app) == []
+    assert User.query.count() == 0
+    assert Material.query.count() == 0
 
 
 def test_reset_yes_wipes_data_and_uploads(app):

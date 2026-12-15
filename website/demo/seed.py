@@ -5,6 +5,7 @@ import random
 import shutil
 from datetime import timedelta
 
+import click
 from flask import current_app
 from sqlalchemy import text
 from werkzeug.security import generate_password_hash
@@ -55,15 +56,27 @@ def reset_database() -> None:
     db.session.commit()
 
     root = current_app.config["UPLOAD_ROOT"]
+    failures = []
     for kind in KINDS:
-        shutil.rmtree(os.path.join(root, kind), ignore_errors=True)
+        path = os.path.join(root, kind)
+        try:
+            shutil.rmtree(path)
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            failures.append(f"{path}: {exc}")
+    if failures:
+        raise click.ClickException(
+            "La base de datos se ha vaciado, pero no se pudieron borrar los ficheros subidos:\n  "
+            + "\n  ".join(failures))
 
 
-def _write_file(original_name: str, content: str) -> MaterialFile:
+def _write_file(original_name: str, content: str, written: list) -> MaterialFile:
     ext = original_name.rsplit(".", 1)[-1]
     stored_name = _new_stored_name(ext)
     path = upload_path("materials", stored_name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    written.append(path)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(content.strip() + "\n")
     return MaterialFile(
@@ -93,16 +106,16 @@ def _last_notification_id():
 
 
 def _seed_ratings_and_favorites(rng, now, users, materials):
-    students = [u for k, u in users.items() if k != "admin"]
+    members = [u for k, u in users.items() if k != "admin"]  # alumnos y profesores
     stars, weights = zip(*STAR_WEIGHTS, strict=True)
     ratings = favorites = 0
     for material in materials.values():
-        candidates = [u for u in students if u is not material.author]
+        candidates = [u for u in members if u is not material.author]
         for user in rng.sample(candidates, rng.randint(2, 7)):
             db.session.add(Rating(user_id=user.id, material_id=material.id, created_at=_after(
                 rng, material.created_at, now, 1, 24 * 20), stars=rng.choices(stars, weights)[0]))
             ratings += 1
-    for user in students:
+    for user in members:
         chosen = [m for m in materials.values() if m.author is not user]
         for material in rng.sample(chosen, rng.randint(2, 6)):
             db.session.add(Favorite(user_id=user.id, material_id=material.id, created_at=_after(
@@ -143,7 +156,8 @@ def _seed_moderation(rng, now, users, materials, comments):
         material = _find(materials, prefix)
         if comment_ref:
             target_type, item = ReportTarget.COMMENT, comments[(material.id, comment_ref[0])]
-            assert item.body.startswith(comment_ref[1])
+            if not item.body.startswith(comment_ref[1]):
+                raise ValueError(f"El reporte apunta a un comentario inexistente: {comment_ref!r}")
         else:
             target_type, item = ReportTarget.MATERIAL, material
         reported_at = min(_after(rng, item.created_at, now, 12, 24 * 5), now - timedelta(hours=3))
@@ -188,7 +202,24 @@ def _seed_messages(rng, now, users, hidden_at):
 
 
 def seed_demo(rng_seed: int = 42) -> dict[str, int]:
-    """Carga usuarios, materiales con ficheros y su actividad. Devuelve un recuento."""
+    """Carga usuarios, materiales con ficheros y su actividad. Devuelve un recuento.
+
+    Si algo falla se deshace la transacción y se borran los ficheros escritos.
+    """
+    written: list[str] = []
+    try:
+        return _seed_all(rng_seed, written)
+    except BaseException:
+        db.session.rollback()
+        for path in written:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        raise
+
+
+def _seed_all(rng_seed: int, written: list) -> dict[str, int]:
     rng = random.Random(rng_seed)
     now = utcnow()
     password_hash = generate_password_hash(DEMO_PASSWORD)
@@ -215,7 +246,7 @@ def seed_demo(rng_seed: int = 42) -> dict[str, int]:
             created_at=created,
         )
         for original_name, content in item["files"]:
-            material.files.append(_write_file(original_name, content))
+            material.files.append(_write_file(original_name, content, written))
             files += 1
         db.session.add(material)
     db.session.flush()

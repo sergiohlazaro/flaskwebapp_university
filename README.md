@@ -106,7 +106,7 @@ Opcionalmente, añade `--name` y `--surname` para el nombre que se mostrará.
 python main.py
 ```
 
-Abre **http://127.0.0.1:5000** en el navegador e inicia sesión con el administrador que creaste en el paso 6 (o con `admin@demo.local` si cargaste los datos de prueba). Para pararla, pulsa `Ctrl+C` en el terminal. Para usar otro puerto: `flask --app main run --port 5080`.
+Abre **http://127.0.0.1:5000** en el navegador e inicia sesión con el administrador que creaste en el paso 6 (o con `admin@demo.local` / `demo12345` si cargaste los datos de prueba). Para pararla, pulsa `Ctrl+C` en el terminal. Para usar otro puerto: `flask --app main run --port 5080`.
 
 ---
 
@@ -231,7 +231,7 @@ Si la base de datos ya tiene usuarios, el comando se niega y no toca nada. Para 
 flask --app main seed-demo --reset
 ```
 
-`--reset` pide confirmación; añade `--yes` para omitirla (por ejemplo, en un script):
+`--reset` pide confirmación (indica la base de datos y cuántos usuarios se borrarán); añade `--yes` para omitirla (por ejemplo, en un script):
 
 ```bash
 flask --app main seed-demo --reset --yes

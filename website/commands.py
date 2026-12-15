@@ -3,7 +3,9 @@ import os
 
 import click
 from email_validator import EmailNotValidError, validate_email
+from flask import current_app
 from sqlalchemy import func
+from sqlalchemy.engine import make_url
 from werkzeug.security import generate_password_hash
 
 from .demo.data import DEMO_DOMAIN, DEMO_PASSWORD, USERS
@@ -66,6 +68,11 @@ def purge_data_command():
                f" · Intentos: {result['throttle']}")
 
 
+def redact_uri(uri: str) -> str:
+    """La URI de la base de datos sin la contraseña, para mostrarla al usuario."""
+    return make_url(uri).render_as_string(hide_password=True)
+
+
 @click.command("seed-demo")
 @click.option("--reset", is_flag=True, help="Borra TODOS los datos y ficheros subidos antes de cargar.")
 @click.option("--yes", is_flag=True, help="No pedir confirmación con --reset.")
@@ -73,9 +80,13 @@ def seed_demo_command(reset, yes):
     """Carga datos de prueba de Ingeniería Informática (solo con la base de datos vacía)."""
     if os.environ.get("APP_ENV", "").lower() == "production":
         raise click.ClickException("seed-demo no se puede usar en producción (APP_ENV=production).")
+    if yes and not reset:
+        click.echo("--yes solo tiene efecto junto con --reset.")
     if reset:
         if not yes:
-            click.confirm("Esto borrará TODOS los datos y ficheros subidos. ¿Continuar?", abort=True)
+            uri = redact_uri(current_app.config["SQLALCHEMY_DATABASE_URI"])
+            click.confirm(f"Esto borrará TODOS los datos ({User.query.count()} usuarios) de {uri} "
+                          "y los ficheros subidos. ¿Continuar?", abort=True)
         reset_database()
     elif User.query.first() is not None:
         raise click.ClickException(
