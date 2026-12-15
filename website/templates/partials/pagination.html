@@ -2,7 +2,7 @@
    Si `htmx_target` está definido, los enlaces añaden hx-get/hx-target/hx-push-url (sin JS siguen siendo enlaces). #}
 {% macro hx(url) %}{% if htmx_target is defined %} hx-get="{{ url }}" hx-target="{{ htmx_target }}" hx-push-url="true"{% endif %}{% endmacro %}
 {% if pages > 1 %}
-<nav aria-label="Paginación">
+<nav class="mt-4" aria-label="Paginación">
     <ul class="pagination justify-content-center">
         <li class="page-item {{ 'disabled' if page <= 1 }}">
             <a class="page-link" href="{{ page_url(page - 1) if page > 1 else '#' }}"{% if page > 1 %}{{ hx(page_url(page - 1)) }}{% endif %}>Anterior</a>

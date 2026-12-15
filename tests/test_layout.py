@@ -130,3 +130,11 @@ def test_home_redirects_to_explore(client):
     r = client.get("/home")
     assert r.status_code == 302
     assert r.headers["Location"] == "/explorar"
+
+
+def test_pagination_has_top_spacing(app):
+    """La paginación queda separada del contenido que la precede (p. ej. la última fila de tarjetas)."""
+    with app.test_request_context():
+        tpl = app.jinja_env.get_template("partials/pagination.html")
+        html = tpl.render(page=1, pages=3, page_url=lambda n: f"/x?pagina={n}")
+    assert '<nav class="mt-4" aria-label="Paginación">' in html
