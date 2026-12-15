@@ -190,18 +190,90 @@ def test_seed_creates_activity(app):
     assert {"comment_on_material", "reply_in_thread", "content_hidden", "new_report"} <= kinds
 
 
+def _aware(dt):
+    from datetime import UTC
+
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
 def test_activity_timestamps_are_plausible(app):
-    from website.models import Comment, Notification, Rating, utcnow
+    from website.models import (
+        Comment,
+        Favorite,
+        Message,
+        Notification,
+        Rating,
+        Report,
+        utcnow,
+    )
 
     seed_demo()
     now = utcnow()
-    for model in (Comment, Rating, Notification):
+    for model in (Comment, Rating, Favorite, Notification, Message, Report):
         for row in model.query.all():
-            assert row.created_at.replace(tzinfo=now.tzinfo) <= now
+            assert _aware(row.created_at) <= now, model
+    for model in (Rating, Favorite):
+        for row in model.query.all():
+            material, user = db.session.get(Material, row.material_id), db.session.get(User, row.user_id)
+            assert _aware(row.created_at) >= _aware(material.created_at)
+            assert _aware(row.created_at) >= _aware(user.created_at)
+    last = {}
+    for comment in Comment.query.order_by(Comment.id).all():
+        material = db.session.get(Material, comment.material_id)
+        assert _aware(comment.created_at) >= _aware(material.created_at)
+        assert _aware(comment.created_at) >= last.get(comment.material_id, _aware(material.created_at))
+        last[comment.material_id] = _aware(comment.created_at)
+    for msg in Message.query.all():
+        assert msg.read_at is None or _aware(msg.read_at) >= _aware(msg.created_at)
+    for note in Notification.query.all():
+        assert note.read_at is None or _aware(note.created_at) <= _aware(note.read_at) <= now
+    for report in Report.query.all():
+        if report.resolved_at:
+            assert _aware(report.created_at) <= _aware(report.resolved_at) <= now
+
+
+def test_unread_messages_are_a_trailing_run_from_one_sender(app):
+    seed_demo()
+    from website.models import Message
+
+    for user_a, user_b in {tuple(sorted((m.sender_id, m.receiver_id))) for m in Message.query.all()}:
+        msgs = Message.query.filter(
+            ((Message.sender_id == user_a) & (Message.receiver_id == user_b))
+            | ((Message.sender_id == user_b) & (Message.receiver_id == user_a))
+        ).order_by(Message.created_at, Message.id).all()
+        flags = [m.read_at is None for m in msgs]
+        first = flags.index(True) if True in flags else len(flags)
+        assert all(flags[first:]), "unread messages must be a trailing run"
+        assert len({m.sender_id for m in msgs[first:]}) <= 1
+
+
+def test_admin_message_comes_after_hiding(app):
+    from website.models import Message, Report
+
+    seed_demo()
+    resolved = Report.query.filter(Report.resolved_at.isnot(None)).one()
+    admin = User.query.filter_by(email="admin@demo.local").one()
+    for msg in Message.query.filter_by(sender_id=admin.id):
+        assert _aware(msg.created_at) >= _aware(resolved.resolved_at)
+
+
+def test_comment_threads_are_coherent_with_authorship(app):
+    from website.demo.data import MATERIALS, THREADS
+    from website.models import Comment
+
+    author_of = {m["title"]: m["author"] for m in MATERIALS}
+    author_lines = set()
+    for prefix, thread in THREADS:
+        title = next(t for t in author_of if t.startswith(prefix))
+        for key, body in thread:
+            assert key == "@autor" or key != author_of[title], (prefix, key)
+            if key == "@autor":
+                author_lines.add(body)
+    seed_demo()
     for comment in Comment.query.all():
         material = db.session.get(Material, comment.material_id)
-        assert comment.created_at.replace(tzinfo=now.tzinfo) >= material.created_at.replace(
-            tzinfo=now.tzinfo)
+        if comment.author_id == material.author_id:
+            assert comment.body in author_lines, comment.body
 
 
 def test_notifications_point_to_existing_targets(app):
@@ -241,7 +313,16 @@ def test_seed_is_deterministic(app):
         titles = sorted(m.title for m in Material.query.all())
         hidden = [m.title for m in Material.query.filter_by(is_hidden=True)]
         rows = [model.query.count() for model in (Rating, Favorite, Comment, Message, Notification, Report)]
-        return titles, hidden, rows, counts
+        title = {m.id: m.title for m in Material.query.all()}
+        who = {u.id: u.email for u in User.query.all()}
+        pairs = (
+            sorted((who[c.author_id], title[c.material_id], c.body) for c in Comment.query.all()),
+            sorted((who[r.user_id], title[r.material_id], r.stars) for r in Rating.query.all()),
+            sorted((who[f.user_id], title[f.material_id]) for f in Favorite.query.all()),
+            sorted((who[m.sender_id], who[m.receiver_id], m.content, m.read_at is None)
+                   for m in Message.query.all()),
+        )
+        return titles, hidden, rows, pairs, counts
 
     first = snapshot(seed_demo())
     reset_database()

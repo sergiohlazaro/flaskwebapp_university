@@ -31,6 +31,7 @@ from ..models import (
 from ..services.notifications import notify_comment, notify_hidden, notify_new_report
 from ..services.uploads import KINDS, _new_stored_name, upload_path
 from .data import (
+    AUTHOR,
     CONVERSATIONS,
     DEMO_DOMAIN,
     DEMO_PASSWORD,
@@ -76,7 +77,7 @@ def _write_file(original_name: str, content: str) -> MaterialFile:
 def _after(rng, start, now, min_hours=1, max_hours=72):
     """Instante plausible posterior a `start` y anterior a `now`."""
     when = start + timedelta(hours=rng.randint(min_hours, max_hours), minutes=rng.randint(0, 59))
-    return min(when, now - timedelta(minutes=rng.randint(5, 60)))
+    return max(start, min(when, now - timedelta(minutes=rng.randint(5, 60))))
 
 
 def _stamp_notifications(since_id, when, rng, now):
@@ -118,7 +119,8 @@ def _seed_comments(rng, now, users, materials):
         for author_key, body in thread:
             when = _after(rng, when, now, 2, 36)
             since = _last_notification_id()
-            comment = Comment(material_id=material.id, author_id=users[author_key].id, body=body,
+            author_id = material.author_id if author_key == AUTHOR else users[author_key].id
+            comment = Comment(material_id=material.id, author_id=author_id, body=body,
                               created_at=when)
             db.session.add(comment)
             db.session.flush()
@@ -136,6 +138,7 @@ def _find(materials, prefix):
 def _seed_moderation(rng, now, users, materials, comments):
     admin = users["admin"]
     reports = 0
+    hidden_at = now
     for reporter_key, prefix, reason, details, comment_ref, status in REPORTS:
         material = _find(materials, prefix)
         if comment_ref:
@@ -143,7 +146,9 @@ def _seed_moderation(rng, now, users, materials, comments):
             assert item.body.startswith(comment_ref[1])
         else:
             target_type, item = ReportTarget.MATERIAL, material
-        reported_at = _after(rng, item.created_at, now, 12, 24 * 5)
+        reported_at = min(_after(rng, item.created_at, now, 12, 24 * 5), now - timedelta(hours=3))
+        if status == "pending":  # los pendientes son recientes
+            reported_at = max(reported_at, now - timedelta(days=rng.randint(1, 3), hours=rng.randint(0, 12)))
         report = Report(reporter=users[reporter_key], target_type=target_type, target_id=item.id,
                         reason=ReportReason[reason], details=details, created_at=reported_at)
         since = _last_notification_id()
@@ -153,21 +158,24 @@ def _seed_moderation(rng, now, users, materials, comments):
         db.session.flush()
         _stamp_notifications(since, reported_at, rng, now)
         if status == "resolved":
-            resolved_at = reported_at + timedelta(hours=rng.randint(2, 20))
+            resolved_at = min(reported_at + timedelta(hours=rng.randint(2, 20)), now - timedelta(hours=1))
             since = _last_notification_id()
             notify_hidden(target_type, item, admin)  # antes de ocultar
             db.session.flush()
             _stamp_notifications(since, resolved_at, rng, now)
             item.is_hidden = True
             report.status, report.resolved_by, report.resolved_at = ReportStatus.RESOLVED, admin, resolved_at
+            hidden_at = resolved_at
         reports += 1
-    return reports
+    return reports, hidden_at
 
 
-def _seed_messages(rng, now, users):
+def _seed_messages(rng, now, users, hidden_at):
     count = 0
     for key_a, key_b, lines, unread in CONVERSATIONS:
         when = now - timedelta(days=rng.randint(1, 6), hours=rng.randint(0, 12))
+        if "admin" in (key_a, key_b):  # el aviso del admin llega después de ocultar el material
+            when = max(when, hidden_at + timedelta(minutes=30))
         for i, (sender, content) in enumerate(lines):
             when = min(when + timedelta(minutes=rng.randint(3, 240)), now - timedelta(minutes=5))
             receiver = key_b if sender == key_a else key_a
@@ -215,8 +223,8 @@ def seed_demo(rng_seed: int = 42) -> dict[str, int]:
 
     ratings, favorites = _seed_ratings_and_favorites(rng, now, users, by_title)
     comments = _seed_comments(rng, now, users, by_title)
-    reports = _seed_moderation(rng, now, users, by_title, comments)
-    messages = _seed_messages(rng, now, users)
+    reports, hidden_at = _seed_moderation(rng, now, users, by_title, comments)
+    messages = _seed_messages(rng, now, users, hidden_at)
     db.session.commit()
 
     teachers = sum(1 for u in USERS if u[3])

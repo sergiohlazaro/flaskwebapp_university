@@ -862,6 +862,9 @@ Prácticas básicas:
 
 
 # ------------------------------------------------------------------ Actividad
+# Clave de autor en un hilo = respuesta del autor del material (seed.py la resuelve).
+AUTHOR = "@autor"
+
 # Los materiales se identifican por el comienzo de su título.
 
 # (material, [(autor, comentario), ...]) en orden cronológico. Los comentarios los
@@ -870,16 +873,16 @@ THREADS = [
     ("Introducción a Python", [
         ("sara.molina", "Muy claro, sobre todo la parte de tipos. ¿Tienes más ejercicios de condicionales?"),
         ("pablo.navarro", "A mí me sirvió para repasar antes del parcial, gracias."),
-        ("elena.marin", "Me alegra que os sirva. Subiré más ejercicios de condicionales esta semana."),
+        (AUTHOR, "Me alegra que os sirva. Subiré más ejercicios de condicionales esta semana."),
     ]),
     ("Ejercicios de bucles", [
-        ("sara.molina", "El ejercicio de los primos me costó, ¿alguien lo resolvió sin criba?"),
-        ("irene.campos", "Yo lo hice probando divisores hasta la raíz cuadrada, funciona bien."),
+        ("irene.campos", "El ejercicio de los primos me costó, ¿cómo lo resolviste sin criba?"),
+        (AUTHOR, "Probando divisores hasta la raíz cuadrada; el código está en la solución 4."),
     ]),
     ("Árboles AVL", [
-        ("pablo.navarro", "Las rotaciones dobles por fin tienen sentido con tu esquema."),
+        ("elena.marin", "Las rotaciones dobles están muy bien explicadas, buen trabajo."),
         ("irene.campos", "¿Podrías añadir el caso de borrado? Es donde más me pierdo."),
-        ("elena.marin", "Buena idea, lo añadiremos en la próxima versión de los apuntes."),
+        (AUTHOR, "Buena idea, lo añadiré en la próxima versión de los apuntes."),
         ("hugo.santana", "Confirmo que el factor de equilibrio de la página 2 es correcto."),
     ]),
     ("Complejidad algorítmica", [
@@ -888,19 +891,19 @@ THREADS = [
     ("SQL: JOIN", [
         ("daniel.herrero", "El diagrama de los JOIN es justo lo que necesitaba."),
         ("marta.jimenez", "¿El LEFT JOIN con condición en el WHERE no lo convierte en INNER?"),
-        ("javier.ortega", "Exacto, Marta: la condición va en el ON si quieres conservar las filas sin pareja."),
+        (AUTHOR, "Exacto, Marta: la condición va en el ON si quieres conservar las filas sin pareja."),
     ]),
     ("Normalización", [
-        ("pablo.navarro", "Con el ejemplo de la factura entendí la 3FN por primera vez."),
+        ("irene.campos", "Con el ejemplo de la factura entendí la 3FN por primera vez."),
     ]),
     ("Planificación de procesos", [
         ("lucia.fernandez", "Gracias, el Gantt de Round Robin con quantum 3 me sacó de dudas."),
         ("laura.benitez", "En SJF apropiativo creo que el tiempo medio de espera sale 4,2, no 4,5."),
-        ("carmen.villalba", "Laura tiene razón, corrijo el ejemplo. Gracias por revisarlo."),
+        (AUTHOR, "Gracias, Laura: lo reviso con calma y actualizo el ejemplo."),
     ]),
     ("Gestión de memoria", [
         ("adrian.vega", "¿La TLB se vacía en cada cambio de contexto?"),
-        ("lucia.fernandez", "Depende: con identificadores de espacio de direcciones no hace falta."),
+        (AUTHOR, "Depende: con identificadores de espacio de direcciones no hace falta."),
     ]),
     ("Sistema de ficheros y permisos", [
         ("laura.benitez", "El apartado de chmod octal es oro."),
@@ -913,11 +916,12 @@ THREADS = [
         ("marta.jimenez", "Hice los ejercicios 3 y 4 y me salen las mismas subredes. Gracias."),
     ]),
     ("Patrones de diseño", [
-        ("daniel.herrero", "Strategy y Observer explicados con un ejemplo real, se agradece."),
+        ("marta.jimenez", "Strategy y Observer explicados con un ejemplo real, se agradece."),
         ("javier.ortega", "Os recomiendo implementarlos una vez a mano antes de usar un framework."),
+        (AUTHOR, "Gracias, Javier: añadiré un ejercicio para implementarlos sin framework."),
     ]),
     ("Pruebas de software", [
-        ("daniel.herrero", "El ciclo rojo-verde-refactor bien resumido."),
+        ("sara.molina", "El ciclo rojo-verde-refactor bien resumido."),
     ]),
     ("Representación de números", [
         ("adrian.vega", "Ahora entiendo por qué 0,1 + 0,2 no da 0,3."),
@@ -925,26 +929,26 @@ THREADS = [
     ]),
     ("Jerarquía de memoria", [
         ("adrian.vega", "¿Hay solucionario de los ejercicios de correspondencia directa?"),
-        ("carmen.villalba", "Lo subiré como material aparte cuando termine la tutoría."),
+        (AUTHOR, "Lo subiré como material aparte esta semana."),
     ]),
     ("Criptografía", [
         ("alvaro.romero", "Buen resumen. Añadiría una nota sobre modos de operación de AES."),
-        ("rafael.cuesta", "Cierto, Álvaro, el modo ECB merece un aviso en rojo."),
+        (AUTHOR, "Cierto, Álvaro, el modo ECB merece un aviso en rojo."),
     ]),
     ("Vulnerabilidades web", [
         ("daniel.herrero", "Probé los ejemplos de XSS en un entorno local: funcionan como se describe."),
-        ("alvaro.romero", "Recordad hacerlo siempre en un laboratorio propio."),
+        (AUTHOR, "Recordad hacerlo siempre en un laboratorio propio."),
     ]),
     ("Guía de CTF", [
         ("hugo.santana", "¿Recomiendas alguna plataforma para empezar con retos de criptografía?"),
-        ("alvaro.romero", "Para empezar, los retos de nivel básico de cualquier CTF de universidades."),
+        (AUTHOR, "Para empezar, los retos de nivel básico de cualquier CTF de universidades."),
     ]),
     ("Aprendizaje automático", [
-        ("hugo.santana", "La parte de validación cruzada está muy bien explicada."),
+        ("irene.campos", "La parte de validación cruzada está muy bien explicada."),
     ]),
     ("Redes neuronales", [
-        ("hugo.santana", "Faltan las derivadas de la retropropagación, pero la intuición es clara."),
-        ("rafael.cuesta", "Las derivadas completas irán en el segundo documento."),
+        ("rafael.cuesta", "Faltan las derivadas de la retropropagación, pero la intuición es clara."),
+        (AUTHOR, "Las derivadas completas irán en un segundo documento."),
     ]),
     ("HTML y CSS", [
         ("marta.jimenez", "Por fin distingo cuándo usar Grid y cuándo Flexbox."),
@@ -952,7 +956,7 @@ THREADS = [
     ("API REST con Flask", [
         ("marta.jimenez", "¿Usarías Blueprints desde el principio o al crecer el proyecto?"),
         ("daniel.herrero", "Yo empiezo con uno y separo por dominios cuando hay más de cinco rutas."),
-        ("rafael.cuesta", "Coincido con Daniel: no hace falta complicarlo antes de tiempo."),
+        (AUTHOR, "Coincido con Daniel: no hace falta complicarlo antes de tiempo."),
     ]),
 ]
 
@@ -968,10 +972,10 @@ REPORTS = [
      "El cálculo del tiempo medio de espera en SJF apropiativo parece incorrecto.", None, "pending"),
     ("irene.campos", "Vulnerabilidades web", "INAPPROPRIATE",
      "Un comentario habla de probar los ataques sin aclarar que solo deben hacerse en laboratorios propios.",
-     ("alvaro.romero", "Recordad hacerlo siempre"), "pending"),
+     (AUTHOR, "Recordad hacerlo siempre"), "pending"),
 ]
 
-# (a, b, [(quien_escribe, texto), ...], nº de mensajes finales sin leer del último remitente).
+# (a, b, [(quien_escribe, texto), ...], nº de mensajes finales sin leer (todos del último remitente)).
 # Las conversaciones se reparten en los días recientes.
 CONVERSATIONS = [
     ("sara.molina", "elena.marin", [
@@ -992,7 +996,7 @@ CONVERSATIONS = [
         ("alvaro.romero", "¿Puedo proponer un CTF interno para la asignatura de Seguridad?"),
         ("rafael.cuesta", "Me encanta la idea. Prepara una propuesta de una página y la vemos."),
         ("alvaro.romero", "Hecho, te la mando mañana."),
-    ], 2),
+    ], 1),
     ("marta.jimenez", "daniel.herrero", [
         ("marta.jimenez", "¿Tienes algún repositorio de ejemplo con Blueprints en Flask?"),
         ("daniel.herrero", "Sí, te paso uno pequeño esta tarde."),
