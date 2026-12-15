@@ -13,11 +13,12 @@ Nació como Trabajo de Fin de Grado en Ingeniería Informática (Universidad Pol
 3. [Instalación rápida](#instalación-rápida)
 4. [Configuración](#configuración)
 5. [Uso del día a día](#uso-del-día-a-día)
-6. [Tests y calidad de código](#tests-y-calidad-de-código)
-7. [Estructura del proyecto](#estructura-del-proyecto)
-8. [Seguridad](#seguridad)
-9. [Solución de problemas](#solución-de-problemas)
-10. [Documentación adicional](#documentación-adicional)
+6. [Datos de prueba](#datos-de-prueba)
+7. [Tests y calidad de código](#tests-y-calidad-de-código)
+8. [Estructura del proyecto](#estructura-del-proyecto)
+9. [Seguridad](#seguridad)
+10. [Solución de problemas](#solución-de-problemas)
+11. [Documentación adicional](#documentación-adicional)
 
 ---
 
@@ -89,6 +90,8 @@ En Windows (PowerShell): `$env:SECRET_KEY = python -c "import secrets; print(sec
 flask --app main db upgrade
 ```
 
+¿Prefieres probar con datos de ejemplo? Sáltate el paso 6 y ejecuta `seed-demo` (ver [Datos de prueba](#datos-de-prueba)); luego inicia sesión con `admin@demo.local` / `demo12345`.
+
 **6. Crea el primer administrador.** La aplicación **no** trae usuarios de serie. El comando te pide la contraseña dos veces (mínimo 8 caracteres) y no la muestra mientras escribes.
 
 ```bash
@@ -103,7 +106,7 @@ Opcionalmente, añade `--name` y `--surname` para el nombre que se mostrará.
 python main.py
 ```
 
-Abre **http://127.0.0.1:5000** en el navegador e inicia sesión con el administrador que acabas de crear. Para pararla, pulsa `Ctrl+C` en el terminal. Para usar otro puerto: `flask --app main run --port 5080`.
+Abre **http://127.0.0.1:5000** en el navegador e inicia sesión con el administrador que creaste en el paso 6 (o con `admin@demo.local` / `demo12345` si cargaste los datos de prueba). Para pararla, pulsa `Ctrl+C` en el terminal. Para usar otro puerto: `flask --app main run --port 5080`.
 
 ---
 
@@ -194,6 +197,47 @@ Haz copia de seguridad de la carpeta `instance/` completa: contiene la base de d
 | Actualizar a la última versión | Si ya usas la versión rediseñada: `git pull`, `pip install -r requirements.txt` y `flask --app main db upgrade` |
 | Pasar desde la versión anterior al rediseño | **Los datos de la versión anterior no se migran.** Borra `instance/database.db`, ejecuta `flask --app main db upgrade` y vuelve a crear el administrador con `create-admin` (haz antes copia de `instance/` si quieres conservarla) |
 | Cambiar el modelo de datos (desarrollo) | Edita `website/models.py`, ejecuta `flask --app main db migrate -m "descripción"`, revisa el script de `migrations/versions/` y aplícalo con `db upgrade` |
+
+---
+
+## Datos de prueba
+
+Para ver la aplicación con contenido realista (asignaturas de Ingeniería Informática, unos 40 materiales con sus ficheros, comentarios, valoraciones, reportes, notificaciones y mensajes), carga los datos de demostración en una base de datos **vacía**, después de `db upgrade`:
+
+```bash
+flask --app main seed-demo
+```
+
+Al terminar muestra un resumen y la tabla de cuentas. Todas las cuentas demo tienen la contraseña **`demo12345`** y el email verificado:
+
+| Rol | Email | Nombre |
+|---|---|---|
+| Administrador | `admin@demo.local` | Marcos Delgado Rivas |
+| Profesora | `elena.marin@demo.local` | Elena Marín Soto |
+| Profesor | `javier.ortega@demo.local` | Javier Ortega Ruiz |
+| Profesora | `carmen.villalba@demo.local` | Carmen Villalba Núñez |
+| Profesor | `rafael.cuesta@demo.local` | Rafael Cuesta Ibáñez |
+| Alumna | `lucia.fernandez@demo.local` | Lucía Fernández Gil |
+| Alumno | `pablo.navarro@demo.local` | Pablo Navarro Díaz |
+| Alumna | `marta.jimenez@demo.local` | Marta Jiménez Castro |
+| Alumno | `alvaro.romero@demo.local` | Álvaro Romero Pardo |
+| Alumna | `sara.molina@demo.local` | Sara Molina Vidal |
+
+Hay otros cinco alumnos con el mismo formato de email (`<nombre.apellido>@demo.local`); el comando los lista todos al terminar.
+
+Si la base de datos ya tiene usuarios, el comando se niega y no toca nada. Para empezar de cero con los datos de prueba:
+
+```bash
+flask --app main seed-demo --reset
+```
+
+`--reset` pide confirmación (indica la base de datos y cuántos usuarios se borrarán); añade `--yes` para omitirla (por ejemplo, en un script):
+
+```bash
+flask --app main seed-demo --reset --yes
+```
+
+> **Solo para desarrollo y pruebas. Nunca lo uses en producción.** Con `APP_ENV=production` el comando se niega a ejecutarse. `--reset` **borra todos los datos y todos los ficheros subidos** (materiales, mensajes y avatares), no solo los de la demo.
 
 ---
 
@@ -330,6 +374,7 @@ Si encuentras un fallo de seguridad, comunícalo en privado al autor del reposit
 | `no such table: user` al arrancar o al crear el admin | Falta el paso 5: ejecuta `flask --app main db upgrade`. |
 | "Las credenciales por defecto están desactivadas" | Esa cuenta es una de las antiguas cuentas por defecto. Crea un administrador nuevo con `create-admin`. |
 | `A user with this email already exists` al crear el admin | Ya existe una cuenta con ese email. Usa otro, o borra `instance/database.db` si estás empezando de cero. |
+| `La base de datos ya tiene usuarios. Usa --reset para borrarla y cargar los datos de prueba.` | `seed-demo` solo carga en una base de datos vacía. Si no te importa perder lo que hay, usa `flask --app main seed-demo --reset` (borra todos los datos y ficheros subidos); ver [Datos de prueba](#datos-de-prueba). |
 
 ---
 

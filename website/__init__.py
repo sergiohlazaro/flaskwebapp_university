@@ -111,11 +111,13 @@ def create_app(test_config=None):
         create_admin_command,
         purge_data_command,
         reindex_search_command,
+        seed_demo_command,
     )
 
     app.cli.add_command(create_admin_command)
     app.cli.add_command(reindex_search_command)
     app.cli.add_command(purge_data_command)
+    app.cli.add_command(seed_demo_command)
 
     from .filters import register_filters
 
