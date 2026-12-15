@@ -75,3 +75,13 @@ def test_app_css_has_no_raw_colors_outside_variable_blocks():
         for block in _blocks(css, selector):
             css = css.replace(block, "")
     assert not re.findall(r"#[0-9a-fA-F]{3,8}\b", css)
+
+
+def test_app_css_dark_overrides_secondary_and_danger_buttons():
+    css = _css()
+    body = "\n".join(_blocks(css, '[data-bs-theme="dark"] .btn-outline-secondary'))
+    assert body, 'app.css needs a [data-bs-theme="dark"] .btn-outline-secondary rule'
+    for var in ("--bs-btn-color", "--bs-btn-border-color", "--bs-btn-hover-bg", "--bs-btn-active-bg"):
+        assert re.search(rf"{re.escape(var)}\s*:", body), var
+    assert _blocks(css, '[data-bs-theme="dark"] .btn-outline-danger')
+    assert "--app-btn-secondary-hover-bg" in "\n".join(_blocks(css, '[data-bs-theme="dark"]'))

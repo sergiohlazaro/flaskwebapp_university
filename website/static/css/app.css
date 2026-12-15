@@ -52,6 +52,8 @@
     --app-banner-text: #f1f5f9;
     --app-banner-link: #93c5fd;
     --app-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --app-btn-secondary-hover-bg: #475569;
+    --app-btn-secondary-active-bg: #334155;
 
     --bs-primary: #60a5fa;
     --bs-primary-rgb: 96, 165, 250;
@@ -99,6 +101,36 @@ body {
     --bs-btn-active-bg: var(--app-btn-bg);
     --bs-btn-active-border-color: var(--app-btn-bg);
 }
+
+/* Modo oscuro: los grises/rojos por defecto de Bootstrap no llegan a 4,5:1 sobre el fondo oscuro. */
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: var(--app-muted);
+    --bs-btn-border-color: var(--app-muted);
+    --bs-btn-hover-color: var(--app-btn-text);
+    --bs-btn-hover-bg: var(--app-btn-secondary-hover-bg);
+    --bs-btn-hover-border-color: var(--app-btn-secondary-hover-bg);
+    --bs-btn-active-color: var(--app-btn-text);
+    --bs-btn-active-bg: var(--app-btn-secondary-active-bg);
+    --bs-btn-active-border-color: var(--app-btn-secondary-active-bg);
+    --bs-btn-disabled-color: var(--app-muted);
+    --bs-btn-disabled-border-color: var(--app-muted);
+}
+
+[data-bs-theme="dark"] .btn-outline-danger {
+    --bs-btn-color: var(--app-danger);
+    --bs-btn-border-color: var(--app-danger);
+    --bs-btn-hover-color: var(--app-bg);
+    --bs-btn-hover-bg: var(--app-danger);
+    --bs-btn-hover-border-color: var(--app-danger);
+    --bs-btn-active-color: var(--app-bg);
+    --bs-btn-active-bg: var(--app-danger);
+    --bs-btn-active-border-color: var(--app-danger);
+    --bs-btn-disabled-color: var(--app-danger);
+    --bs-btn-disabled-border-color: var(--app-danger);
+}
+
+[data-bs-theme="dark"] .text-danger { color: var(--app-danger) !important; }
+[data-bs-theme="dark"] .text-bg-primary { color: var(--app-bg) !important; }
 
 .app-main { flex: 1 0 auto; }
 .app-footer { border-top: 1px solid var(--app-border); background: var(--app-surface); }
