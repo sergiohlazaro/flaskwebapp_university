@@ -259,7 +259,7 @@ campus-share/
 │   ├── blueprints/          # main, auth, materials, users, messages, notifications, admin, files
 │   ├── services/            # permissions, uploads, headers (CSP), mail, tokens, throttle, notifications, search (FTS5), retention
 │   ├── templates/           # Páginas HTML (Jinja2) y fragmentos en partials/ para htmx
-│   └── static/              # css/app.css, js/app.js, img/default-avatar.jpg
+│   └── static/              # css/app.css, js/app.js, js/theme.js, img/default-avatar.jpg
 ├── instance/                # Base de datos y ficheros subidos (no va a git)
 ├── tests/                   # Tests (pytest)
 └── docs/

@@ -131,6 +131,8 @@ body {
 
 [data-bs-theme="dark"] .text-danger { color: var(--app-danger) !important; }
 [data-bs-theme="dark"] .text-bg-primary { color: var(--app-bg) !important; }
+[data-bs-theme="dark"] .text-bg-primary .btn-close { filter: none; }
+.thread-card > .card-header, .thread-card > .card-footer { background: var(--app-surface); }
 
 .app-main { flex: 1 0 auto; }
 .app-footer { border-top: 1px solid var(--app-border); background: var(--app-surface); }

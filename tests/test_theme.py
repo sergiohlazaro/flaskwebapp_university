@@ -85,3 +85,32 @@ def test_app_css_dark_overrides_secondary_and_danger_buttons():
         assert re.search(rf"{re.escape(var)}\s*:", body), var
     assert _blocks(css, '[data-bs-theme="dark"] .btn-outline-danger')
     assert "--app-btn-secondary-hover-bg" in "\n".join(_blocks(css, '[data-bs-theme="dark"]'))
+
+
+def _norm(css):
+    return re.sub(r"\s+", " ", css)
+
+
+def test_thread_card_header_and_footer_keep_surface_background():
+    css = _norm(_css())
+    assert re.search(
+        r"\.thread-card > \.card-header, \.thread-card > \.card-footer \{[^}]*background: var\(--app-surface\)", css
+    )
+
+
+def test_dark_info_toast_close_button_is_not_inverted():
+    css = _norm(_css())
+    assert re.search(r'\[data-bs-theme="dark"\] \.text-bg-primary \.btn-close \{[^}]*filter: none', css)
+
+
+def test_admin_reports_target_badge_differs_from_reason_badge():
+    path = Path(__file__).resolve().parent.parent / "website/templates/admin/reports.html"
+    badges = re.findall(r'<span class="(badge [^"]*)">', path.read_text(encoding="utf-8"))
+    assert len(badges) >= 2
+    assert "badge text-bg-secondary" == badges[0]
+    assert badges[1] == "badge bg-body-tertiary text-body-emphasis"
+
+
+def test_readme_structure_lists_theme_js():
+    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    assert "js/theme.js" in readme
