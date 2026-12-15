@@ -101,7 +101,7 @@ for n in range(1, 6):
 antemano cuántas iteraciones habrá.
 """)),
     _m("Ejercicios de bucles y funciones (con soluciones)",
-       "Doce ejercicios graduados: sumas, factoriales, primos y cadenas. Incluye "
+       "Tres ejercicios graduados: sumas, números primos y cadenas. Incluye "
        "las soluciones al final.",
        "Programación I", "1º", "Ejercicios", "sara.molina", 98,
        ("ejercicios_bucles.md", """# Ejercicios de bucles y funciones
@@ -128,6 +128,14 @@ def es_primo(n):
             return False
         d += 1
     return True
+
+
+def cuenta_vocales(texto):
+    total = 0
+    for letra in texto.lower():
+        if letra in "aeiouáéíóú":
+            total += 1
+    return total
 ```
 La suma también sale en O(1): `n * (n + 1) // 2`.
 """),
@@ -360,6 +368,26 @@ Procesos P1 (6), P2 (3), P3 (1), todos en t = 0.
 FCFS: esperas 0, 6, 9 → media 5. SJF (P3, P2, P1): esperas 0, 1, 4 → media 1,67.
 Round Robin con quantum pequeño se acerca a un reparto equitativo pero añade
 cambios de contexto.
+
+## Round Robin con quantum 3
+Mismos procesos P1 (6), P2 (3), P3 (1), todos en t = 0:
+
+```
+|  P1  |  P2  | P3 |  P1  |
+0      3      6    7      10
+```
+Esperas: P1 = 4 (de 3 a 7), P2 = 3, P3 = 6 → media 13/3 = 4,33.
+
+## SRTF (SJF expropiativo)
+P1 llega en 0 con ráfaga 7, P2 en 2 con 4, P3 en 4 con 1 y P4 en 5 con 4.
+Cuando llega un proceso con menos tiempo restante que el que se ejecuta, lo
+expropia.
+
+```
+| P1 | P2 | P3 | P2 |  P4  |   P1   |
+0    2    4    5    7      11       16
+```
+Esperas (fin - llegada - ráfaga): P1 = 9, P2 = 1, P3 = 0, P4 = 2 → media 12/4 = 3.
 """)),
     _m("Gestión de memoria: paginación y memoria virtual",
        "Esquema de direcciones lógicas y físicas, tabla de páginas, TLB y "
@@ -672,6 +700,9 @@ Defensa: consultas **parametrizadas** (`WHERE name = ?`), nunca concatenar.
 
 ## XSS
 El atacante consigue que la página de otro usuario ejecute su JavaScript.
+Ejemplo: si un comentario `<img src=x onerror="alert(document.cookie)">` se
+muestra sin escapar, el navegador ejecuta el JavaScript. Escapado
+(`&lt;img src=x ...&gt;`) se ve como texto inofensivo.
 Defensa: **escapar la salida** según el contexto, validar la entrada y usar una
 política CSP. Las cookies de sesión deben ir con `HttpOnly` y `SameSite`.
 """)),
@@ -877,13 +908,13 @@ THREADS = [
     ]),
     ("Ejercicios de bucles", [
         ("irene.campos", "El ejercicio de los primos me costó, ¿cómo lo resolviste sin criba?"),
-        (AUTHOR, "Probando divisores hasta la raíz cuadrada; el código está en la solución 4."),
+        (AUTHOR, "Probando divisores hasta la raíz cuadrada; el código está en las soluciones del final."),
     ]),
     ("Árboles AVL", [
         ("elena.marin", "Las rotaciones dobles están muy bien explicadas, buen trabajo."),
         ("irene.campos", "¿Podrías añadir el caso de borrado? Es donde más me pierdo."),
         (AUTHOR, "Buena idea, lo añadiré en la próxima versión de los apuntes."),
-        ("hugo.santana", "Confirmo que el factor de equilibrio de la página 2 es correcto."),
+        ("hugo.santana", "Confirmo que el factor de equilibrio del ejemplo de inserción es correcto."),
     ]),
     ("Complejidad algorítmica", [
         ("daniel.herrero", "Resumen perfecto para repasar Big-O en diez minutos."),
@@ -894,12 +925,12 @@ THREADS = [
         (AUTHOR, "Exacto, Marta: la condición va en el ON si quieres conservar las filas sin pareja."),
     ]),
     ("Normalización", [
-        ("irene.campos", "Con el ejemplo de la factura entendí la 3FN por primera vez."),
+        ("irene.campos", "Con el ejemplo del pedido entendí la 3FN por primera vez."),
     ]),
     ("Planificación de procesos", [
         ("lucia.fernandez", "Gracias, el Gantt de Round Robin con quantum 3 me sacó de dudas."),
-        ("laura.benitez", "En SJF apropiativo creo que el tiempo medio de espera sale 4,2, no 4,5."),
-        (AUTHOR, "Gracias, Laura: lo reviso con calma y actualizo el ejemplo."),
+        ("laura.benitez", "En el ejemplo de SRTF me sale un tiempo medio de espera de 3,5 y no de 3."),
+        (AUTHOR, "Gracias, Laura: lo reviso con calma y te confirmo si hay que corregirlo."),
     ]),
     ("Gestión de memoria", [
         ("adrian.vega", "¿La TLB se vacía en cada cambio de contexto?"),
@@ -913,7 +944,7 @@ THREADS = [
         ("alvaro.romero", "Falta mencionar SYN cookies, pero para empezar está genial."),
     ]),
     ("Direccionamiento IPv4", [
-        ("marta.jimenez", "Hice los ejercicios 3 y 4 y me salen las mismas subredes. Gracias."),
+        ("marta.jimenez", "Hice el ejercicio de las cuatro subredes y me salen las mismas direcciones. Gracias."),
     ]),
     ("Patrones de diseño", [
         ("marta.jimenez", "Strategy y Observer explicados con un ejemplo real, se agradece."),
@@ -969,10 +1000,10 @@ REPORTS = [
     ("sara.molina", HIDDEN_MATERIAL, "COPYRIGHT",
      "Parece el examen oficial del departamento publicado sin permiso.", None, "resolved"),
     ("lucia.fernandez", "Planificación de procesos", "WRONG",
-     "El cálculo del tiempo medio de espera en SJF apropiativo parece incorrecto.", None, "pending"),
+     "El cálculo del tiempo medio de espera en el ejemplo de SRTF parece incorrecto.", None, "pending"),
     ("irene.campos", "Vulnerabilidades web", "INAPPROPRIATE",
      "Un comentario habla de probar los ataques sin aclarar que solo deben hacerse en laboratorios propios.",
-     (AUTHOR, "Recordad hacerlo siempre"), "pending"),
+     ("daniel.herrero", "Probé los ejemplos"), "pending"),
 ]
 
 # (a, b, [(quien_escribe, texto), ...], nº de mensajes finales sin leer (todos del último remitente)).
@@ -981,16 +1012,16 @@ CONVERSATIONS = [
     ("sara.molina", "elena.marin", [
         ("sara.molina", "Hola profesora, ¿los ejercicios de bucles entran en el parcial?"),
         ("elena.marin", "Hola Sara. Sí, los de bucles y funciones; las listas entran en el segundo parcial."),
-        ("sara.molina", "Perfecto, gracias. Subiré mis soluciones por si ayudan a otros."),
+        ("sara.molina", "Perfecto, gracias. Repasaré mis propias soluciones antes del parcial."),
     ], 0),
-    ("pablo.navarro", "javier.ortega", [
-        ("pablo.navarro", "Buenas, tengo una duda sobre la 3FN en el ejercicio de la factura."),
+    ("adrian.vega", "javier.ortega", [
+        ("adrian.vega", "Buenas, tengo una duda sobre la 3FN en el ejemplo del pedido."),
         ("javier.ortega", "Dime qué dependencia no te cuadra y lo vemos en tutoría."),
-        ("pablo.navarro", "La de cliente -> provincia, ¿es transitiva?"),
+        ("adrian.vega", "La de cliente -> ciudad_cliente, ¿es transitiva?"),
     ], 1),
     ("lucia.fernandez", "carmen.villalba", [
-        ("lucia.fernandez", "Profesora, creo que el ejemplo de SJF tenía un error en el tiempo medio."),
-        ("carmen.villalba", "Lo corrijo hoy mismo, gracias por avisar."),
+        ("lucia.fernandez", "Profesora, creo que el ejemplo de SRTF tenía un error en el tiempo medio."),
+        ("carmen.villalba", "Lo reviso y te digo, gracias por avisar."),
     ], 0),
     ("alvaro.romero", "rafael.cuesta", [
         ("alvaro.romero", "¿Puedo proponer un CTF interno para la asignatura de Seguridad?"),
@@ -1002,7 +1033,7 @@ CONVERSATIONS = [
         ("daniel.herrero", "Sí, te paso uno pequeño esta tarde."),
     ], 0),
     ("hugo.santana", "irene.campos", [
-        ("hugo.santana", "Irene, ¿cuándo subes tus resúmenes de aprendizaje automático?"),
+        ("hugo.santana", "Irene, ¿tienes algún ejercicio resuelto de BFS y DFS para practicar?"),
     ], 1),
     ("admin", "sara.molina", [
         ("admin", "Hola Sara, hemos revisado tu reporte del examen de IA y lo hemos ocultado. Gracias."),
