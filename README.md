@@ -90,6 +90,8 @@ En Windows (PowerShell): `$env:SECRET_KEY = python -c "import secrets; print(sec
 flask --app main db upgrade
 ```
 
+¿Prefieres probar con datos de ejemplo? Sáltate el paso 6 y ejecuta `seed-demo` (ver [Datos de prueba](#datos-de-prueba)); luego inicia sesión con `admin@demo.local` / `demo12345`.
+
 **6. Crea el primer administrador.** La aplicación **no** trae usuarios de serie. El comando te pide la contraseña dos veces (mínimo 8 caracteres) y no la muestra mientras escribes.
 
 ```bash
@@ -104,9 +106,7 @@ Opcionalmente, añade `--name` y `--surname` para el nombre que se mostrará.
 python main.py
 ```
 
-Abre **http://127.0.0.1:5000** en el navegador e inicia sesión con el administrador que acabas de crear. Para pararla, pulsa `Ctrl+C` en el terminal. Para usar otro puerto: `flask --app main run --port 5080`.
-
-¿Quieres probarla con contenido de ejemplo en vez de empezar vacía? Salta el paso 6 y mira [Datos de prueba](#datos-de-prueba).
+Abre **http://127.0.0.1:5000** en el navegador e inicia sesión con el administrador que creaste en el paso 6 (o con `admin@demo.local` si cargaste los datos de prueba). Para pararla, pulsa `Ctrl+C` en el terminal. Para usar otro puerto: `flask --app main run --port 5080`.
 
 ---
 
