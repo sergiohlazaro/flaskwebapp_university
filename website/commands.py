@@ -85,6 +85,9 @@ def seed_demo_command(reset, yes):
     click.echo(f"Cargados {counts['users']} usuarios ({counts['teachers']} profesores, "
                f"{counts['students']} alumnos, 1 administrador), {counts['subjects']} asignaturas, "
                f"{counts['materials']} materiales y {counts['files']} ficheros.")
+    click.echo(f"Actividad: {counts['ratings']} valoraciones, {counts['favorites']} favoritos, "
+               f"{counts['comments']} comentarios, {counts['messages']} mensajes, "
+               f"{counts['reports']} reportes y {counts['notifications']} avisos.")
     click.echo(f"\nCuentas (contraseña de todas: {DEMO_PASSWORD})")
     for key, name, surname, is_teacher, is_admin, _bio in USERS:
         role = "administrador" if is_admin else "profesor" if is_teacher else "alumno"

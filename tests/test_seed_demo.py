@@ -142,3 +142,114 @@ def test_output_lists_accounts_and_password(app):
     assert "elena.marin@demo.local" in result.output
     assert "lucia.fernandez@demo.local" in result.output
     assert "admin@demo.local" in result.output
+
+
+# ---------------------------------------------------------------- actividad (Task 2)
+
+def test_seed_creates_activity(app):
+    from sqlalchemy import func, select
+
+    from website.models import (
+        Comment,
+        Favorite,
+        Message,
+        Notification,
+        Rating,
+        Report,
+        ReportStatus,
+    )
+
+    counts = seed_demo()
+    for key in ("ratings", "favorites", "comments", "messages", "notifications", "reports"):
+        assert counts[key] > 0, key
+    assert counts["ratings"] == Rating.query.count()
+    assert counts["comments"] == Comment.query.count()
+    assert counts["notifications"] == Notification.query.count()
+
+    own = db.session.scalar(select(func.count()).select_from(Rating).join(
+        Material, Material.id == Rating.material_id).where(Material.author_id == Rating.user_id))
+    assert own == 0
+    own_fav = db.session.scalar(select(func.count()).select_from(Favorite).join(
+        Material, Material.id == Favorite.material_id).where(Material.author_id == Favorite.user_id))
+    assert own_fav == 0
+
+    thread = db.session.execute(
+        select(Comment.material_id).group_by(Comment.material_id)
+        .having(func.count(func.distinct(Comment.author_id)) >= 2)).first()
+    assert thread is not None
+
+    pairs = {frozenset((m.sender_id, m.receiver_id)) for m in Message.query.all()}
+    unread_pairs = {frozenset((m.sender_id, m.receiver_id)) for m in Message.query.filter(
+        Message.read_at.is_(None))}
+    assert len(pairs) >= 2 and len(unread_pairs) >= 2
+    assert all(m.file_stored_name is None for m in Message.query.all())
+
+    assert Report.query.filter_by(status=ReportStatus.PENDING).count() >= 1
+    assert Material.query.filter_by(is_hidden=True).count() == 1
+    kinds = {n.kind for n in Notification.query.all()}
+    assert {"comment_on_material", "reply_in_thread", "content_hidden", "new_report"} <= kinds
+
+
+def test_activity_timestamps_are_plausible(app):
+    from website.models import Comment, Notification, Rating, utcnow
+
+    seed_demo()
+    now = utcnow()
+    for model in (Comment, Rating, Notification):
+        for row in model.query.all():
+            assert row.created_at.replace(tzinfo=now.tzinfo) <= now
+    for comment in Comment.query.all():
+        material = db.session.get(Material, comment.material_id)
+        assert comment.created_at.replace(tzinfo=now.tzinfo) >= material.created_at.replace(
+            tzinfo=now.tzinfo)
+
+
+def test_notifications_point_to_existing_targets(app):
+    from website.models import Comment, Notification
+
+    seed_demo()
+    for note in Notification.query.all():
+        assert db.session.get(Material, note.material_id) is not None
+        if note.comment_id:
+            comment = db.session.get(Comment, note.comment_id)
+            assert comment is not None and comment.material_id == note.material_id
+    for user in User.query.all():
+        client = app.test_client()
+        assert login(client, user.email, DEMO_PASSWORD).status_code == 200
+        for note in Notification.query.filter_by(user_id=user.id).all():
+            response = client.get(f"/notificaciones/{note.id}/abrir")
+            assert response.status_code in (302, 303), (user.email, note.id, response.status_code)
+
+
+def test_search_finds_demo_material_without_accents(app, client):
+    seed_demo()
+    login(client, "sara.molina@demo.local", DEMO_PASSWORD)
+    html = client.get("/explorar?q=arboles").get_data(as_text=True)
+    assert "Árboles AVL" in html
+    html = client.get("/explorar?q=introduccion").get_data(as_text=True)
+    assert "Introducción a Python" in html
+    hidden = Material.query.filter_by(is_hidden=True).one()
+    word = hidden.title.split()[-1].strip("()")  # "extraordinaria"
+    html = client.get(f"/explorar?q={word}").get_data(as_text=True)
+    assert hidden.title not in html
+
+
+def test_seed_is_deterministic(app):
+    from website.models import Comment, Favorite, Message, Notification, Rating, Report
+
+    def snapshot(counts):
+        titles = sorted(m.title for m in Material.query.all())
+        hidden = [m.title for m in Material.query.filter_by(is_hidden=True)]
+        rows = [model.query.count() for model in (Rating, Favorite, Comment, Message, Notification, Report)]
+        return titles, hidden, rows, counts
+
+    first = snapshot(seed_demo())
+    reset_database()
+    second = snapshot(seed_demo())
+    assert first == second
+
+
+def test_cli_summary_mentions_activity(app):
+    result = invoke(app)
+    assert result.exit_code == 0, result.output
+    assert "valoraciones" in result.output and "comentarios" in result.output
