@@ -1,9 +1,13 @@
 """Comandos de línea de órdenes de la aplicación (flask --app main <comando>)."""
+import os
+
 import click
 from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import func
 from werkzeug.security import generate_password_hash
 
+from .demo.data import DEMO_DOMAIN, DEMO_PASSWORD, USERS
+from .demo.seed import reset_database, seed_demo
 from .extensions import db
 from .models import User, utcnow
 from .services.retention import purge_expired
@@ -60,3 +64,28 @@ def purge_data_command():
     result = purge_expired()
     click.echo(f"Registros de acceso: {result['login_records']} · Notificaciones: {result['notifications']}"
                f" · Intentos: {result['throttle']}")
+
+
+@click.command("seed-demo")
+@click.option("--reset", is_flag=True, help="Borra TODOS los datos y ficheros subidos antes de cargar.")
+@click.option("--yes", is_flag=True, help="No pedir confirmación con --reset.")
+def seed_demo_command(reset, yes):
+    """Carga datos de prueba de Ingeniería Informática (solo con la base de datos vacía)."""
+    if os.environ.get("APP_ENV", "").lower() == "production":
+        raise click.ClickException("seed-demo no se puede usar en producción (APP_ENV=production).")
+    if reset:
+        if not yes:
+            click.confirm("Esto borrará TODOS los datos y ficheros subidos. ¿Continuar?", abort=True)
+        reset_database()
+    elif User.query.first() is not None:
+        raise click.ClickException(
+            "La base de datos ya tiene usuarios. Usa --reset para borrarla y cargar los datos de prueba.")
+
+    counts = seed_demo()
+    click.echo(f"Cargados {counts['users']} usuarios ({counts['teachers']} profesores, "
+               f"{counts['students']} alumnos, 1 administrador), {counts['subjects']} asignaturas, "
+               f"{counts['materials']} materiales y {counts['files']} ficheros.")
+    click.echo(f"\nCuentas (contraseña de todas: {DEMO_PASSWORD})")
+    for key, name, surname, is_teacher, is_admin, _bio in USERS:
+        role = "administrador" if is_admin else "profesor" if is_teacher else "alumno"
+        click.echo(f"  {key}@{DEMO_DOMAIN:<11} {role:<13} {name} {surname}")
