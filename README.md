@@ -4,6 +4,16 @@ Biblioteca colaborativa de **material didáctico** para estudiantes y profesores
 
 Nació como Trabajo de Fin de Grado en Ingeniería Informática (Universidad Politécnica de Madrid) y ahora es un proyecto personal en evolución. Está hecha con **Python y Flask**, interfaz adaptada al móvil (Bootstrap + htmx) y guarda los datos en un fichero **SQLite**, así que no necesita instalar ningún servidor de base de datos. El nombre mostrado se cambia con la variable `APP_NAME`.
 
+## Capturas
+
+**Portada** (tema oscuro):
+
+![Portada de Campus Share en tema oscuro: titular «Los apuntes de tu carrera, en un solo lugar», botones para crear cuenta e iniciar sesión y tres bloques con las funciones principales](docs/img/portada.webp)
+
+**Explorar material** (con los [datos de prueba](#datos-de-prueba)):
+
+![Página Explorar material: buscador con filtros de asignatura, curso, tipo y orden, y tarjetas de material con asignatura, autor, insignia de profesor, número de ficheros y valoración](docs/img/explorar.webp)
+
 ---
 
 ## Índice
