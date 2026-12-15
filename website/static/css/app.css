@@ -13,6 +13,8 @@
     --app-btn-hover-bg: #1e40af;
     --app-btn-active-bg: #1e3a8a;
     --app-btn-text: #ffffff;
+    --app-btn-secondary-color: #565e64;
+    --app-btn-danger-color: #b02a37;
     --app-banner-bg: #1f2937;
     --app-banner-text: #ffffff;
     --app-banner-link: #bfdbfe;
@@ -100,6 +102,29 @@ body {
     --bs-btn-active-color: var(--app-btn-text);
     --bs-btn-active-bg: var(--app-btn-bg);
     --bs-btn-active-border-color: var(--app-btn-bg);
+}
+
+/* Tema claro: el gris y el rojo por defecto de Bootstrap se quedan por debajo de 4,5:1 sobre el fondo de la página. */
+.btn-outline-secondary {
+    --bs-btn-color: var(--app-btn-secondary-color);
+    --bs-btn-border-color: var(--app-btn-secondary-color);
+    --bs-btn-hover-color: var(--app-btn-text);
+    --bs-btn-hover-bg: var(--app-btn-secondary-color);
+    --bs-btn-hover-border-color: var(--app-btn-secondary-color);
+    --bs-btn-active-color: var(--app-btn-text);
+    --bs-btn-active-bg: var(--app-btn-secondary-color);
+    --bs-btn-active-border-color: var(--app-btn-secondary-color);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--app-btn-danger-color);
+    --bs-btn-border-color: var(--app-btn-danger-color);
+    --bs-btn-hover-color: var(--app-btn-text);
+    --bs-btn-hover-bg: var(--app-btn-danger-color);
+    --bs-btn-hover-border-color: var(--app-btn-danger-color);
+    --bs-btn-active-color: var(--app-btn-text);
+    --bs-btn-active-bg: var(--app-btn-danger-color);
+    --bs-btn-active-border-color: var(--app-btn-danger-color);
 }
 
 /* Modo oscuro: los grises/rojos por defecto de Bootstrap no llegan a 4,5:1 sobre el fondo oscuro. */

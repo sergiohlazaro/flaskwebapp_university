@@ -114,3 +114,40 @@ def test_admin_reports_target_badge_differs_from_reason_badge():
 def test_readme_structure_lists_theme_js():
     readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
     assert "js/theme.js" in readme
+
+
+def _luminance(hex_color):
+    h = hex_color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(ch * 2 for ch in h)
+    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    rgb = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def _contrast(a, b):
+    la, lb = _luminance(a), _luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def _root_vars():
+    body = "\n".join(_blocks(_css(), ":root"))
+    return dict(re.findall(r"(--app-[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b", body))
+
+
+@pytest.mark.parametrize("var", ["--app-btn-secondary-color", "--app-btn-danger-color"])
+def test_light_outline_buttons_meet_aa(var):
+    """Botones con borde en tema claro: texto ≥ 4,5:1 sobre el fondo y sobre las tarjetas, y blanco legible al pasar el ratón."""
+    v = _root_vars()
+    assert var in v, f"{var} must be defined in :root"
+    for bg in (v["--app-bg"], v["--app-surface"]):
+        assert _contrast(v[var], bg) >= 4.5
+    assert _contrast("#ffffff", v[var]) >= 4.5
+
+
+@pytest.mark.parametrize("cls,var", [("btn-outline-secondary", "--app-btn-secondary-color"),
+                                     ("btn-outline-danger", "--app-btn-danger-color")])
+def test_light_outline_buttons_use_variables(cls, var):
+    body = "\n".join(_blocks(_css(), f".{cls}"))
+    assert f"--bs-btn-color: var({var})" in body
+    assert f"--bs-btn-hover-bg: var({var})" in body
