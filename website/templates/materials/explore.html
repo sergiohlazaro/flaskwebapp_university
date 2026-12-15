@@ -7,12 +7,12 @@
       hx-get="{{ url_for('materials.explore') }}" hx-target="#material-list" hx-push-url="true"
       hx-trigger="change, input changed delay:300ms from:#f-q, submit">
     <div class="row g-2 align-items-end">
-        <div class="col-12 col-lg-3">
+        <div class="col-12 col-xl-3">
             <label class="form-label small" for="f-q">Buscar</label>
             <input class="form-control" id="f-q" type="search" name="q" value="{{ filters.get('q', '') }}"
                    placeholder="Título, descripción, asignatura o autor" maxlength="100">
         </div>
-        <div class="col-6 col-lg-2">
+        <div class="col-6 col-md-3 col-xl-2">
             <label class="form-label small" for="f-asignatura">Asignatura</label>
             <select class="form-select" id="f-asignatura" name="asignatura">
                 <option value="">Todas</option>
@@ -21,7 +21,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-6 col-lg-2">
+        <div class="col-6 col-md-3 col-xl-2">
             <label class="form-label small" for="f-curso">Curso</label>
             <select class="form-select" id="f-curso" name="curso">
                 <option value="">Todos</option>
@@ -30,7 +30,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-6 col-lg-2">
+        <div class="col-6 col-md-3 col-xl-2">
             <label class="form-label small" for="f-tipo">Tipo</label>
             <select class="form-select" id="f-tipo" name="tipo">
                 <option value="">Todos</option>
@@ -39,7 +39,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-6 col-lg-2">
+        <div class="col-6 col-md-3 col-xl-2">
             <label class="form-label small" for="f-orden">Ordenar por</label>
             <select class="form-select" id="f-orden" name="orden">
                 {% set q_text = filters.get('q', '').strip() %}
@@ -51,8 +51,8 @@
                 <option value="valorados" {{ 'selected' if order == 'valorados' }}>Mejor valorados</option>
             </select>
         </div>
-        <div class="col-12 col-lg-1">
-            <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+        <div class="col-12 col-xl-1">
+            <button class="btn btn-primary w-100 text-nowrap" type="submit">Filtrar</button>
         </div>
     </div>
     <div class="form-check mt-2">

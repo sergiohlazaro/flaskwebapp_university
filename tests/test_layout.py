@@ -138,3 +138,18 @@ def test_pagination_has_top_spacing(app):
         tpl = app.jinja_env.get_template("partials/pagination.html")
         html = tpl.render(page=1, pages=3, page_url=lambda n: f"/x?pagina={n}")
     assert '<nav class="mt-4" aria-label="Paginación">' in html
+
+
+def test_navbar_collapses_below_xl(client):
+    """Por debajo de 1200 px la barra se pliega: a ~1000 px los enlaces no caben en una línea."""
+    html = client.get("/").get_data(as_text=True)
+    assert "navbar-expand-xl" in html
+    assert "navbar-expand-lg" not in html
+
+
+def test_explore_filter_button_never_wraps(app, client):
+    make_user("filtros@uni.es")
+    login(client, "filtros@uni.es")
+    html = client.get("/explorar").get_data(as_text=True)
+    assert 'class="btn btn-primary w-100 text-nowrap" type="submit">Filtrar' in html
+    assert "col-lg-1" not in html
