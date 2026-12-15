@@ -14,7 +14,7 @@
         <div class="d-flex flex-wrap justify-content-between gap-2">
             <div>
                 <span class="badge text-bg-secondary">{{ report.reason.value }}</span>
-                <span class="badge text-bg-light">{{ "Material" if report.target_type.value == "material" else "Comentario" }}</span>
+                <span class="badge text-bg-secondary">{{ "Material" if report.target_type.value == "material" else "Comentario" }}</span>
                 {% if report.details %}<p class="mb-1 mt-2">{{ report.details }}</p>{% endif %}
                 <p class="text-secondary small mb-1">Reportado por {{ report.reporter.display_name }} · {{ report.created_at|timeago }}</p>
                 {% if item.link %}

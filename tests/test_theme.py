@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 
 import pytest
 
@@ -35,3 +36,42 @@ def test_theme_js_served_and_uses_expected_key(client):
     js = r.get_data(as_text=True)
     for needle in ("localStorage", "theme", "prefers-color-scheme", "data-bs-theme"):
         assert needle in js
+
+
+ROOT = Path(__file__).resolve().parent.parent
+HARDCODED_LIGHT = ("bg-white", "bg-light", "text-bg-light", "btn-light", "navbar-light")
+
+
+def test_no_hardcoded_light_classes_in_templates():
+    offenders = []
+    for path in (ROOT / "website" / "templates").rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        for cls in HARDCODED_LIGHT:
+            if re.search(rf'(?<![\w-]){re.escape(cls)}(?![\w-])', text):
+                offenders.append(f"{path.name}: {cls}")
+    assert not offenders, offenders
+
+
+def _css():
+    return (ROOT / "website" / "static" / "css" / "app.css").read_text(encoding="utf-8")
+
+
+def _blocks(css, selector):
+    return re.findall(re.escape(selector) + r"\s*\{(.*?)\}", css, re.DOTALL)
+
+
+def test_app_css_defines_dark_palette():
+    blocks = _blocks(_css(), '[data-bs-theme="dark"]')
+    assert blocks, 'app.css needs a [data-bs-theme="dark"] block'
+    body = "\n".join(blocks)
+    for var in ("--app-bg", "--app-surface", "--app-border", "--app-text", "--app-muted",
+                "--app-primary", "--app-badge-bg", "--bs-primary-rgb", "--bs-link-color"):
+        assert re.search(rf"{re.escape(var)}\s*:", body), var
+
+
+def test_app_css_has_no_raw_colors_outside_variable_blocks():
+    css = _css()
+    for selector in (":root", '[data-bs-theme="dark"]'):
+        for block in _blocks(css, selector):
+            css = css.replace(block, "")
+    assert not re.findall(r"#[0-9a-fA-F]{3,8}\b", css)
